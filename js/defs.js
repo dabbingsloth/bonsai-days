@@ -26,12 +26,13 @@
       pts.push([r * Math.cos(a), cy + r * Math.sin(a)]);
     }
     const d = pts.map((p, i) => (i ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1])).join('') + 'Z';
-    let veins = 'M0 0L0 ' + (cy + 2);
+    const stalk = 'M0 0L0 ' + (cy + 2);
+    let veins = '';
     lobes.forEach((l, k) => {
       const a = (l * Math.PI) / 180, r = R[k] * 0.82;
       veins += `M0 ${cy}L${f(r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`;
     });
-    return { d, veins };
+    return { d, veins, stalk };
   }
 
   // Japanese black pine: a fascicle tuft of stiff paired needles.
@@ -86,7 +87,8 @@
       const s = eraLeaf[e];
       leaves += `
       <g id="lf${e}-maple"><path d="${maple.d}" stroke="${s.line}" stroke-width="${s.lw}" stroke-linejoin="round"/>
-        <path d="${maple.veins}" fill="none" stroke="currentColor" stroke-width="${e === 3 ? 0.45 : 0.5}" opacity="${e === 3 ? 0.55 : 0.9}"/></g>
+        <path d="${maple.veins}" fill="none" stroke="currentColor" stroke-width="${e === 3 ? 0.45 : 0.5}" opacity="${e === 3 ? 0.55 : 0.9}"/>
+        <path d="${maple.stalk}" fill="none" stroke="${e === 2 ? '#111' : e === 3 ? '#7a4a3a' : '#6a3a28'}" stroke-width="${e === 2 ? 1.1 : 1.3}" stroke-linecap="round"/></g>
       <g id="lf${e}-pine"><path d="${needlesBack}" fill="none" stroke="currentColor" stroke-width="${s.needleW}" stroke-linecap="round" opacity="${e === 2 ? 0.45 : 0.55}" transform="rotate(14) scale(.92)"/>
         <path d="${needles}" fill="none" stroke="currentColor" stroke-width="${s.needleW}" stroke-linecap="round"/>
         <path d="M-1.3 .5L0 -3.2L1.3 .5Z" fill="${e === 2 ? '#111' : '#6a4a30'}"/></g>

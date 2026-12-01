@@ -252,7 +252,7 @@
         const sp0 = pts[k];
         const sL = L * sb.lf;
         const spts = branchPts(sp0[0], sp0[1], b.side, b.ang + sb.da, sL, droop * 0.6, b.wig + si);
-        const sw = spts.map((_, q) => lerp(bw[k] * 0.6, 0.8, q / (spts.length - 1)));
+        const sw = spts.map((_, q) => lerp(Math.max(bw[k] * 0.6, 2.2), 1.6, q / (spts.length - 1)));
         layer.wood += `<path d="${ribbon(spts, sw).d}"/>`;
         const st = spts[spts.length - 1];
         const spw = 12 + sL * sp.padW * 1.25;
@@ -325,6 +325,17 @@
         }
       }
       items.sort((a, b) => b.y - a.y);
+      // young trees: small pads skip the twig fan above, so give every leaf its own twig back to the branch
+      // (otherwise the first leaves float, joined only by hairline leaf stems)
+      if (pad.tx != null && (small || w <= 26)) {
+        let tw = '';
+        for (const it of items) {
+          const mx = lerp(pad.tx, it.x, 0.5) + (it.r3 - 0.5) * 4, my = lerp(pad.ty, it.y, 0.5) + 3;
+          tw += `M${f(pad.tx)} ${f(pad.ty)}Q${f(mx)} ${f(my)} ${f(it.x)} ${f(it.y)}`;
+        }
+        if (era === 1) s += `<path d="${tw}" stroke="${pal.line}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".55"/>`;
+        s += `<path d="${tw}" stroke="${era === 2 ? '#111' : pal.twig}" stroke-width="${era === 2 ? 1.4 : 1.6}" fill="none" stroke-linecap="round"/>`;
+      }
       for (const it of items) {
         const tY = clamp((it.y - (cy - h / 2)) / h, 0, 1);
         let ci = it.r1 < 0.5 ? 0 : it.r1 < 0.8 ? 1 : 2;
