@@ -224,7 +224,7 @@
         const d = st.potDesign;
         const shape = d.shape;
         const G = BD.pots.GLAZES[d.glaze] || {};
-        const fit = { pine: 'rect', maple: 'oval', juniper: 'round' }[st.species];
+        const fits = BD.pots.RECO[st.species].shape.includes(shape);
         const evergreen = st.species !== 'maple';
         const lines = [];
         const shapeLine = {
@@ -235,7 +235,7 @@
           slab: 'So shallow it is almost a stage. The tree will look like it stands in a wide landscape.',
           tall: 'A tall pot. We use those for cascade trees that tumble over the edge, like a pine on a cliff.',
         }[shape] || 'A good frame.';
-        lines.push(S('Back in your own pot. ' + (shape === fit ? 'A classic match. ' : '') + shapeLine));
+        lines.push(S('Back in your own pot. ' + (fits ? 'A classic match. ' : '') + shapeLine));
         if (G.unglazed && evergreen) lines.push(S('Earthy clay for an evergreen. The old rule would approve.'));
         else if (G.unglazed) lines.push(S('Plain clay for a maple. Quiet, so the leaves can do the shouting.'));
         else if (evergreen) lines.push(S('A glazed pot for an evergreen? Unusual. But art is allowed to be unusual.'));

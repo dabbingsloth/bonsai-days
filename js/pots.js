@@ -46,6 +46,39 @@
   };
 
   const DEFAULT = { shape: 'rect', glaze: 'brown', feet: 'bracket', rim: 'lipped', stamps: [], strokes: [] };
+
+  // Haruki-sensei's suggestions for each tree. These follow common bonsai guidelines (unglazed,
+  // angular pots for strong evergreens; glazed, softer pots for deciduous trees), and are only advice.
+  const RECO = {
+    pine: {
+      shape: ['rect', 'hex'], glaze: ['brown', 'red', 'grey'], feet: ['bracket'], rim: ['lipped', 'straight'],
+      tips: {
+        shape: 'A black pine is strong and formal. Give it straight sides and corners: a rectangle, or a hexagon.',
+        glaze: 'Evergreens usually go in unglazed clay. Brown, red or grey earth lets the dark needles and rough bark speak.',
+        form: 'Sturdy bracket feet and a firm lip. A heavy tree wants a pot that looks like it can hold it.',
+        decorate: 'Most pine pots are plain. If you decorate, keep it small and quiet, like a single band or a little crane.',
+      },
+    },
+    maple: {
+      shape: ['oval', 'round'], glaze: ['cobalt', 'celadon', 'shino', 'namako'], feet: ['cloud'], rim: ['rolled'],
+      tips: {
+        shape: 'A maple is soft and graceful. Curves suit it: an oval, or a round drum.',
+        glaze: 'Deciduous trees can wear a glaze. Blue or cream looks lovely with green leaves, and even better with red autumn ones.',
+        form: 'Cloud feet and a rolled rim keep everything gentle, like the leaves.',
+        decorate: 'Blossoms, waves or dragonflies suit a maple. It changes with the seasons, so the pot can be playful.',
+      },
+    },
+    juniper: {
+      shape: ['round', 'rect', 'tall'], glaze: ['red', 'brown', 'grey'], feet: ['cloud', 'bracket'], rim: ['straight', 'rolled'],
+      tips: {
+        shape: 'A juniper twists like a mountain tree. A round drum lets the trunk be the drama. A tall pot is for a cascade that tumbles over the edge.',
+        glaze: 'Like the pine, a juniper is an evergreen, so earthy unglazed clay is the classic choice. Red clay warms up the red-brown bark.',
+        form: 'Cloud or bracket feet both work. Keep the rim simple so the eye goes to the tree.',
+        decorate: 'Clouds and pines echo the mountains junipers come from. Or leave it bare, like weathered stone.',
+      },
+    },
+  };
+  const suggestion = (sp) => { const r = RECO[sp]; return r ? { shape: r.shape[0], glaze: r.glaze[0], feet: r.feet[0], rim: r.rim[0] } : {}; };
   function normalise(d) {
     d = Object.assign({}, DEFAULT, d || {});
     if (!SHAPES[d.shape]) d.shape = DEFAULT.shape;
@@ -219,15 +252,25 @@
   function open(opts, initial, isLive, extra) {
     extra = extra || {};
     const host = document.getElementById('potstudio');
-    let d = normalise(initial || DEFAULT);
+    const reco = RECO[opts.species] || null;
+    const treeName = { pine: 'black pine', maple: 'maple', juniper: 'juniper' }[opts.species] || 'tree';
+    let d = normalise(initial || Object.assign({}, DEFAULT, suggestion(opts.species)));
+    const isReco = (group, key) => !!(reco && reco[group] && reco[group].includes(key));
+    const followsReco = () => reco && ['shape', 'glaze', 'feet', 'rim'].every((g) => isReco(g, d[g]));
     let tab = 'shape', tool = 'blossom', ink = 'cobalt', size = 1;
     const history = [];
     const remember = () => { history.push(JSON.stringify(d)); if (history.length > 60) history.shift(); };
 
-    const opt = (group, key, o, sel, sw) => `<button class="ps-opt${sel ? ' sel' : ''}" data-g="${group}" data-k="${key}" aria-pressed="${sel}">${sw || ''}<b>${esc(o.name)}</b>${o.jp ? `<span class="jp">${o.jp}</span>` : ''}${o.desc ? `<span class="desc">${esc(o.desc)}</span>` : ''}</button>`;
+    const opt = (group, key, o, sel, sw) => `<button class="ps-opt${sel ? ' sel' : ''}${isReco(group, key) ? ' reco' : ''}" data-g="${group}" data-k="${key}" aria-pressed="${sel}">${isReco(group, key) ? `<span class="ps-badge">Suggested</span>` : ''}${sw || ''}<b>${esc(o.name)}</b>${o.jp ? `<span class="jp">${o.jp}</span>` : ''}${o.desc ? `<span class="desc">${esc(o.desc)}</span>` : ''}</button>`;
     const mini = (design) => { const p = render(design, 1); return `<svg viewBox="${f(-p.w / 2 - 14)} -6 ${f(p.w + 28)} ${f(p.h + 12)}" class="ps-mini" aria-hidden="true">${p.defs}${p.body}</svg>`; };
 
-    function panel() {
+    function tip() {
+      if (!reco) return '';
+      return `<div class="ps-tip"><span class="ps-who">Haruki-sensei · for your ${treeName}</span><p>${esc(reco.tips[tab])}</p>
+        ${tab !== 'decorate' ? (followsReco() ? `<span class="ps-ok">Your pot follows his suggestion.</span>` : `<button class="ps-apply">Use his suggestion</button>`) : ''}</div>`;
+    }
+    function panel() { return tip() + panelBody(); }
+    function panelBody() {
       if (tab === 'shape') return `<div class="ps-grid">${Object.entries(SHAPES).map(([k, o]) => opt('shape', k, o, d.shape === k, mini(Object.assign({}, d, { shape: k, stamps: [], strokes: [] })))).join('')}</div>`;
       if (tab === 'glaze') return `<div class="ps-grid ps-glazes">${Object.entries(GLAZES).map(([k, o]) => opt('glaze', k, Object.assign({}, o, { desc: o.unglazed ? 'Unglazed clay' : 'Glaze' }), d.glaze === k, `<i class="ps-swatch" style="background:linear-gradient(135deg,${o.l},${o.c} 45%,${o.d})${o.drip ? `,${o.drip}` : ''}"></i>`)).join('')}</div>`;
       if (tab === 'form') return `<div class="ps-sub">Feet</div><div class="ps-grid">${Object.entries(FEET).map(([k, o]) => opt('feet', k, o, d.feet === k)).join('')}</div>
@@ -277,6 +320,8 @@
         if (isLive) isLive(d);
         draw();
       }));
+      const ap = host.querySelector('.ps-apply');
+      if (ap) ap.onclick = () => { remember(); Object.assign(d, suggestion(opts.species)); if (isLive) isLive(d); draw(); };
       host.querySelector('.ps-fire').onclick = () => { host.hidden = true; host.innerHTML = ''; resolve(d); };
       const back = host.querySelector('.ps-back');
       if (back) back.onclick = () => { host.hidden = true; host.innerHTML = ''; resolve(null); };
@@ -340,5 +385,5 @@
     };
   }
 
-  BD.pots = { SHAPES, GLAZES, FEET, RIMS, INKS, MOTIFS, render, describe, normalise, open };
+  BD.pots = { SHAPES, GLAZES, FEET, RIMS, INKS, MOTIFS, RECO, render, describe, normalise, open };
 })();
