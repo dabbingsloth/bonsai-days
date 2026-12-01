@@ -101,15 +101,31 @@
       const sp = BD.tree.SPECIES[sv.species];
       $('#continue-btn').textContent = sv.done ? 'See your finished tree' : 'Continue';
       $('#continue-meta').textContent = sv.done ? `${sp.name} · all 15 days complete` : `${sp.name} · Day ${sv.day} of 15 · ${S.SEASON_LABEL[sv.day - 1]}`;
-      $('#continue-btn').onclick = () => { st = sv; if (st.done) epilogue(); else startGame(false); };
+      $('#continue-btn').onclick = () => {
+        st = sv;
+        if (st.done) epilogue();
+        else if (!st.potDesign && !st.choices.pot) makePot(() => startGame(false)); // saves from before the pot studio
+        else startGame(false);
+      };
     } else cw.hidden = true;
+  }
+  // The first thing a new keeper does: design the pot their tree will live in.
+  async function makePot(then, onBack) {
+    const studio = BD.pots.open(opts({ g: 0.45 }), st.potDraft || null, (d) => { st.potDraft = d; if (!onBack) save(); }, // preview: the tree a few years on
+      { cancel: onBack ? 'Back to trees' : null, note: 'Your tree will live in this pot. You can’t change it once it’s fired.' });
+    const design = await studio.done;
+    if (!design) { if (onBack) onBack(); return; }
+    st.potDesign = design;
+    st.choices.pot = design.shape;
+    delete st.potDraft;
+    save();
+    then();
   }
   function pick(species) {
     const sv = loadSave();
     const go = () => {
       st = { v: 1, species, seed: (Math.random() * 1e9) >>> 0, day: 1, choices: {}, ramif: 0, pruned: 0, waterTries: 0, journal: [], done: false };
-      save();
-      startGame(true);
+      makePot(() => { save(); startGame(true); }, () => { st = null; });
     };
     if (sv && !sv.done) confirmBox(`You already have a ${BD.tree.SPECIES[sv.species].name} on Day ${sv.day}. Plant a new tree instead? Your old save will be replaced.`, 'Plant a new tree', go);
     else go();
@@ -621,23 +637,6 @@
     return { choice: sel };
   }
 
-  // ---------- hands-on: design a pot (repotting day) ----------
-  async function designPot(act, id) {
-    hideDialogue();
-    const studio = BD.pots.open(opts(), st.potDraft || null, (d) => { st.potDraft = d; save(); });
-    const design = await new Promise((res, rej) => {
-      const t = setInterval(() => { if (id !== run) { clearInterval(t); studio.close(); rej(new Abort()); } }, 200);
-      studio.done.then((d) => { clearInterval(t); res(d); });
-    });
-    guard(id);
-    st.potDesign = design;
-    st.choices[act.key] = design.shape;
-    delete st.potDraft;
-    save();
-    drawTree(null, false);
-    return { choice: design.shape, design };
-  }
-
   // ---------- day loop ----------
   async function playDay() {
     const id = ++run;
@@ -664,7 +663,6 @@
     let res;
     if (D.act.type === 'water') res = await water(D.act, id);
     else if (D.act.type === 'prune') res = await prune(D.act, id);
-    else if (D.act.type === 'design') res = await designPot(D.act, id);
     else res = await choice(D.act, id);
     guard(id);
     $('#activity').hidden = true;

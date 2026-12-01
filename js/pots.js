@@ -215,8 +215,9 @@
   }
 
   // ---------- the studio (opened on repotting day) ----------
-  // opts: tree render options for the preview. Resolves with the finished design, or rejects if cancelled.
-  function open(opts, initial, isLive) {
+  // opts: tree render options for the preview. done resolves with the finished design, or null if Back was pressed.
+  function open(opts, initial, isLive, extra) {
+    extra = extra || {};
     const host = document.getElementById('potstudio');
     let d = normalise(initial || DEFAULT);
     let tab = 'shape', tool = 'blossom', ink = 'cobalt', size = 1;
@@ -259,7 +260,7 @@
             <div class="ps-tabs" role="tablist">${[['shape', 'Shape'], ['glaze', 'Glaze & clay'], ['form', 'Feet & rim'], ['decorate', 'Decorate']].map(([k, n]) => `<button role="tab" class="ps-tab${tab === k ? ' on' : ''}" data-tab="${k}" aria-selected="${tab === k}">${n}</button>`).join('')}</div>
             <div class="ps-panel">${panel()}</div>
           </div></div>
-        <div class="ps-foot"><span class="ps-note">You can't change it after it's fired.</span><button class="ps-fire">Fire the pot · 焼く</button></div></div>`;
+        <div class="ps-foot">${extra.cancel ? `<button class="ps-back">${esc(extra.cancel)}</button>` : ''}<span class="ps-note">${esc(extra.note || "You can't change it after it's fired.")}</span><button class="ps-fire">Fire the pot · 焼く</button></div></div>`;
       wire();
     }
 
@@ -277,6 +278,8 @@
         draw();
       }));
       host.querySelector('.ps-fire').onclick = () => { host.hidden = true; host.innerHTML = ''; resolve(d); };
+      const back = host.querySelector('.ps-back');
+      if (back) back.onclick = () => { host.hidden = true; host.innerHTML = ''; resolve(null); };
       if (tab === 'decorate') wireDrawing();
     }
 

@@ -116,6 +116,7 @@
         S('Then we share a secret: every keeper has killed a tree. The trees forgive us, slowly. Here.'),
         N({ pine: 'He places a tiny black pine seedling in your hands, its first needles open like a little star.', maple: 'He places a tiny maple seedling in your hands. Two small leaves, each no bigger than a fingernail.', juniper: 'He places a tiny juniper cutting in your hands, a sprig of soft green scales.' }),
         S('It will live here, on my windowsill, and you will visit it. We will call each visit a day. Some days will be long ones.'),
+        S('And you made its pot yourself. Good. A pot made by its keeper: the tree will grow into it, and the pot will grow old with the tree.'),
         J(S('First lesson. Touch the soil. When the surface turns dry and pale, it is time to water. Not before. Roots need air as much as water.'), 'care-water'),
         S('And when you water, water fully. Keep pouring until it runs from the holes at the bottom. Hold steady, and stop when the water reaches the roots.'),
       ],
@@ -210,17 +211,18 @@
     {
       intro: [
         N('Early spring, a year later. The buds are swelling but not yet open: the right moment to repot.'),
-        S('Time to leave the training pot. Your tree is ready for a real bonsai pot.'),
+        S('The roots have filled your pot. Time to lift the tree out and look.'),
         J(S('The first bonsai pots came from China. Later, Japanese kilns such as Tokoname became famous for them.'), 'hist-pots'),
         A('Grandpa says the pot is the picture frame. Wrong frame, ruined picture.'),
         J(S('A rough rule: earthy unglazed pots for evergreens like pines and junipers, glazed colour for maples and flowering trees. Rules are where you start, not where you end.'), 'design-pots'),
-        J(S('We trim the roots a little and give it fresh, gritty soil that drains fast. And the pot? This year, you make your own.'), 'care-repot'),
-        A('Shape, glaze, feet, a pattern if you like. Grandpa fires it in his friend’s kiln.'),
+        J(S('We trim the roots a little and put it back in your pot with fresh, gritty soil that drains fast.'), 'care-repot'),
+        S('After repotting, water slowly and fully, until it runs clear from the holes. It settles the new soil around the roots.'),
       ],
-      act: { type: 'design', key: 'pot', prompt: 'Design your bonsai pot' },
-      after: (st, res) => {
-        const d = (res && res.design) || st.potDesign || {};
-        const shape = d.shape || st.choices.pot;
+      act: { type: 'water', zone: [0.74, 0.92] },
+      after: (st) => {
+        if (!st.potDesign) return [S('Fresh soil, trimmed roots. It will grow well this year.'), A('Look at it drink! I need to draw this panel.')];
+        const d = st.potDesign;
+        const shape = d.shape;
         const G = BD.pots.GLAZES[d.glaze] || {};
         const fit = { pine: 'rect', maple: 'oval', juniper: 'round' }[st.species];
         const evergreen = st.species !== 'maple';
@@ -233,14 +235,14 @@
           slab: 'So shallow it is almost a stage. The tree will look like it stands in a wide landscape.',
           tall: 'A tall pot. We use those for cascade trees that tumble over the edge, like a pine on a cliff.',
         }[shape] || 'A good frame.';
-        lines.push(S((shape === fit ? 'A classic match. ' : '') + shapeLine));
+        lines.push(S('Back in your own pot. ' + (shape === fit ? 'A classic match. ' : '') + shapeLine));
         if (G.unglazed && evergreen) lines.push(S('Earthy clay for an evergreen. The old rule would approve.'));
         else if (G.unglazed) lines.push(S('Plain clay for a maple. Quiet, so the leaves can do the shouting.'));
         else if (evergreen) lines.push(S('A glazed pot for an evergreen? Unusual. But art is allowed to be unusual.'));
         else lines.push(S('Colour for a maple. In autumn the leaves and the glaze will talk to each other.'));
         const painted = ((d.stamps || []).length + (d.strokes || []).length) > 0;
-        if (painted) lines.push(A('You painted it yourself? That is going on the cover.'));
-        else lines.push(A('Ooh. Okay, that looks expensive now.'));
+        if (painted) lines.push(A('Your painting held up through a whole year. It is still going on the cover.'));
+        else lines.push(A('With a year of moss on it, it looks expensive now.'));
         if (!G.unglazed) lines.push(A('Shame my sketchbook is black and white. I will remember the colour.'));
         return lines;
       },
