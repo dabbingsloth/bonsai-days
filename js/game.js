@@ -152,13 +152,15 @@
       sun: st.choices.sun || 'morning', season: S.SEASONS[st.day - 1], era, ramif: st.ramif,
     }, over || {});
   }
+  // the player's own pot design (new saves), a legacy pot id (old saves), or the training pot
+  const potSpec = () => st.potDesign || st.choices.pot || 'training';
   const hasMoss = () => st.day > 3 || st.journal.includes('care-moss');
 
   function drawTree(over, fade) {
     over = over || {};
     const o = opts(over);
     const r = BD.tree.render(o);
-    const pt = BD.tree.pot(over.pot || st.choices.pot || 'training', era);
+    const pt = BD.tree.pot(over.pot || potSpec(), era);
     $('#potWrap', svg).setAttribute('transform', `translate(500 ${BD.scene.SILL_Y - pt.h})`);
     $('#potDefs', svg).innerHTML = pt.defs;
     $('#soilG', svg).innerHTML = pt.soil;
@@ -619,6 +621,23 @@
     return { choice: sel };
   }
 
+  // ---------- hands-on: design a pot (repotting day) ----------
+  async function designPot(act, id) {
+    hideDialogue();
+    const studio = BD.pots.open(opts(), st.potDraft || null, (d) => { st.potDraft = d; save(); });
+    const design = await new Promise((res, rej) => {
+      const t = setInterval(() => { if (id !== run) { clearInterval(t); studio.close(); rej(new Abort()); } }, 200);
+      studio.done.then((d) => { clearInterval(t); res(d); });
+    });
+    guard(id);
+    st.potDesign = design;
+    st.choices[act.key] = design.shape;
+    delete st.potDraft;
+    save();
+    drawTree(null, false);
+    return { choice: design.shape, design };
+  }
+
   // ---------- day loop ----------
   async function playDay() {
     const id = ++run;
@@ -645,6 +664,7 @@
     let res;
     if (D.act.type === 'water') res = await water(D.act, id);
     else if (D.act.type === 'prune') res = await prune(D.act, id);
+    else if (D.act.type === 'design') res = await designPot(D.act, id);
     else res = await choice(D.act, id);
     guard(id);
     $('#activity').hidden = true;
@@ -723,7 +743,7 @@
     };
     const trip = [1, 2, 3].map((e) => {
       const t = BD.tree.render(Object.assign({}, base, { era: e }));
-      const p = BD.tree.pot(st.choices.pot || 'rect', e);
+      const p = BD.tree.pot(st.potDesign || st.choices.pot || 'rect', e);
       return `<figure class="p${e}"><svg viewBox="-300 -470 600 640" preserveAspectRatio="xMidYMid slice">
         <defs><linearGradient id="bokashi-e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22386a"/><stop offset="1" stop-color="#22386a" stop-opacity="0"/></linearGradient>
         <linearGradient id="epi3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f8a"/><stop offset=".6" stop-color="#d86aa0"/><stop offset="1" stop-color="#ffb070"/></linearGradient></defs>
@@ -732,7 +752,8 @@
     }).join('');
     const label = (opts, id) => (opts.find((o) => o.id === id) || { label: '—' }).label;
     const styleName = { formal: 'formal upright', informal: 'informal upright', windswept: 'windswept' }[st.choices.style] || 'young';
-    const potName = (BD.tree.POTS[st.choices.pot] || { name: 'clay pot' }).name.toLowerCase();
+    const potLabel = st.potDesign ? BD.pots.describe(st.potDesign) : (BD.tree.POTS[st.choices.pot] || { name: 'Clay pot' }).name;
+    const potName = st.potDesign ? `${potLabel.toLowerCase()} pot` : potLabel.toLowerCase();
     const total = Object.keys(S.JOURNAL).length;
     $('#epilogue').innerHTML = `<div class="wrap">
       <div class="jp">終章 · EPILOGUE</div>
@@ -747,7 +768,7 @@
       <div class="stats">
         <div class="stat"><b>Tree</b><span>${sp.name}</span></div>
         <div class="stat"><b>Style</b><span>${label(BD.story.DAYS[3].act.options, st.choices.style)}</span></div>
-        <div class="stat"><b>Pot</b><span>${label(BD.story.DAYS[6].act.options, st.choices.pot)}</span></div>
+        <div class="stat"><b>Pot</b><span>${esc(potLabel)}</span></div>
         <div class="stat"><b>Light</b><span>${label(BD.story.DAYS[1].act.options, st.choices.sun)}</span></div>
         <div class="stat"><b>Branches</b><span>${label(BD.story.DAYS[12].act.options, st.choices.sweep)}</span></div>
         <div class="stat"><b>Shoots pruned</b><span>${st.pruned}</span></div>

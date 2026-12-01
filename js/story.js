@@ -94,11 +94,6 @@
     { id: 'informal', label: 'Informal upright', jp: '模様木 Moyogi', desc: 'A gentle S-curve. The most common style.' },
     { id: 'windswept', label: 'Windswept', jp: '吹流し Fukinagashi', desc: 'Bent by years of wind on a cliff or coast.' },
   ];
-  const POT_OPTIONS = [
-    { id: 'rect', label: 'Unglazed rectangle', jp: '長方鉢', desc: 'Earthy brown clay. Strong and formal.' },
-    { id: 'oval', label: 'Cobalt glazed oval', jp: '楕円鉢', desc: 'Soft curves, deep blue glaze.' },
-    { id: 'drum', label: 'Celadon drum pot', jp: '太鼓鉢', desc: 'Round, with little studs. Calm and classic.' },
-  ];
   const SWEEP_OPTIONS = [
     { id: 'droop', label: 'Sweeping down', jp: '下垂', desc: 'Old and dignified, heavy with years and snow.' },
     { id: 'level', label: 'Level', jp: '水平', desc: 'Calm and steady, like still water.' },
@@ -219,16 +214,34 @@
         J(S('The first bonsai pots came from China. Later, Japanese kilns such as Tokoname became famous for them.'), 'hist-pots'),
         A('Grandpa says the pot is the picture frame. Wrong frame, ruined picture.'),
         J(S('A rough rule: earthy unglazed pots for evergreens like pines and junipers, glazed colour for maples and flowering trees. Rules are where you start, not where you end.'), 'design-pots'),
-        J(S('We trim the roots a little and give it fresh, gritty soil that drains fast. Now: which pot?'), 'care-repot'),
+        J(S('We trim the roots a little and give it fresh, gritty soil that drains fast. And the pot? This year, you make your own.'), 'care-repot'),
+        A('Shape, glaze, feet, a pattern if you like. Grandpa fires it in his friend’s kiln.'),
       ],
-      act: { type: 'choice', key: 'pot', prompt: 'Choose a bonsai pot', options: POT_OPTIONS },
-      after: (st) => {
-        const fit = { pine: 'rect', maple: 'oval', juniper: 'drum' }[st.species];
-        const p = st.choices.pot;
+      act: { type: 'design', key: 'pot', prompt: 'Design your bonsai pot' },
+      after: (st, res) => {
+        const d = (res && res.design) || st.potDesign || {};
+        const shape = d.shape || st.choices.pot;
+        const G = BD.pots.GLAZES[d.glaze] || {};
+        const fit = { pine: 'rect', maple: 'oval', juniper: 'round' }[st.species];
+        const evergreen = st.species !== 'maple';
         const lines = [];
-        if (p === fit) lines.push(S({ rect: 'A classic match. Strength with strength.', oval: 'Blue and green, and in autumn, blue and red. You have an eye.', drum: 'Round and calm. It lets the twisting trunk speak.' }[p]));
-        else lines.push(S({ rect: 'Strong and formal. It gives the tree weight.', oval: 'A glazed pot for an evergreen? Unusual. But art is allowed to be unusual.', drum: 'Soft and round. A gentle frame.' }[p]));
-        lines.push(A('Ooh. Okay, that looks expensive now.'));
+        const shapeLine = {
+          rect: 'Strong and formal. It gives the tree weight.',
+          oval: 'Soft curves. A gentle, open frame.',
+          round: 'Round and calm. It lets the trunk speak.',
+          hex: 'Six sides. Formal, with a little sparkle.',
+          slab: 'So shallow it is almost a stage. The tree will look like it stands in a wide landscape.',
+          tall: 'A tall pot. We use those for cascade trees that tumble over the edge, like a pine on a cliff.',
+        }[shape] || 'A good frame.';
+        lines.push(S((shape === fit ? 'A classic match. ' : '') + shapeLine));
+        if (G.unglazed && evergreen) lines.push(S('Earthy clay for an evergreen. The old rule would approve.'));
+        else if (G.unglazed) lines.push(S('Plain clay for a maple. Quiet, so the leaves can do the shouting.'));
+        else if (evergreen) lines.push(S('A glazed pot for an evergreen? Unusual. But art is allowed to be unusual.'));
+        else lines.push(S('Colour for a maple. In autumn the leaves and the glaze will talk to each other.'));
+        const painted = ((d.stamps || []).length + (d.strokes || []).length) > 0;
+        if (painted) lines.push(A('You painted it yourself? That is going on the cover.'));
+        else lines.push(A('Ooh. Okay, that looks expensive now.'));
+        if (!G.unglazed) lines.push(A('Shame my sketchbook is black and white. I will remember the colour.'));
         return lines;
       },
     },

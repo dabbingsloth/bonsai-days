@@ -28,6 +28,7 @@
   let uid = 0;
 
   // ---------- colour per species / era / season ----------
+  const warmEarly = (k, season) => k === 'maple' && (season === 'autumn' || season === 'late');
   function palette(sp, era, season, sun) {
     const k = sp.key;
     const P = {};
@@ -64,7 +65,7 @@
         needle: ['#3a3a3a', '#7a7a7a', '#111'], candle: '#fff', dead: '#fff', deadLine: '#111', mossA: '#e2e2e2', mossB: '#111', mossHi: '#111',
       });
     } else {
-      const glowLeaves = leaves.map((c) => mix(c, '#fff8d0', 0.12));
+      const glowLeaves = leaves.map((c) => mix(c, warmEarly(k, season) ? '#fff0d8' : '#b8ffe8', 0.3)); // luminous jade, like lit glass
       const warm = k === 'maple' && autumn;
       const pb = warm ? mix(padBase, '#5a0c18', 0.2) : mix(padBase, '#0b2a2a', 0.25);
       Object.assign(P, {
@@ -539,8 +540,28 @@
   const POT_COL = { training: ['#c27a4c', '#9a5432', '#e0a070'], rect: ['#7c4430', '#5a2e20', '#9c6248'], oval: ['#2f5597', '#1d3870', '#6f97d6'], drum: ['#9fbfa6', '#6f9478', '#d6eadb'] };
   const POT_GREY = { training: '#fff', rect: '#fff', oval: '#b4b4b4', drum: '#f0f0f0' }; // manga: flat greys
 
+  // Soil surface (y = 0) with grit, sized to a pot of width w.
+  function soilFor(w, era, line, lw, h) {
+    const soilCol = era === 2 ? '#8a8a8a' : era === 3 ? '#3b2a22' : '#4a3426';
+    const wetCol = era === 2 ? '#3a3a3a' : era === 3 ? '#22160f' : '#2e1f15';
+    const sw = w / 2 - 6;
+    let soil = `<path class="soil" d="M${-sw} 6Q${-sw * 0.6} -6 0 -5Q${sw * 0.6} -6 ${sw} 6Z" fill="${soilCol}" data-dry="${soilCol}" data-wet="${wetCol}" stroke="${line}" stroke-width="${lw * 0.6}"/>`;
+    const Rg = rng(w * 7 + (h || 0));
+    let grit = '';
+    const gritCols = era === 2 ? ['#555', '#fff'] : era === 3 ? ['#6b5446', '#8a7262', '#2a1c16'] : ['#6e5442', '#8c7058', '#2e2018'];
+    for (let i = 0; i < Math.round(w / 3.2); i++) {
+      const x = (Rg() * 2 - 1) * sw * 0.92;
+      const y = -4 + (Math.abs(x) / sw) * 8 + Rg() * 2.5;
+      grit += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.7 + Rg() * 1.1)}" fill="${gritCols[i % gritCols.length]}"/>`;
+    }
+    soil += grit;
+    return soil;
+  }
+
   // Soil (drawn behind the tree) and pot body (drawn in front). Soil surface = y 0.
+  // type is a legacy pot id ('training', 'rect', 'oval', 'drum') or a custom design object.
   function pot(type, era) {
+    if (type && typeof type === 'object') return BD.pots.render(type, era);
     const P = POTS[type];
     const [c, cd, cl] = POT_COL[type];
     const w = P.w, h = P.h, id = 'p' + ++uid;
@@ -554,20 +575,7 @@
         <linearGradient id="${id}r" x1="0" x2="0" y2="1"><stop offset="0" stop-color="${cl}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
       fill = `url(#${id}g)`; rimFill = `url(#${id}r)`;
     }
-    // soil with grit
-    const soilCol = era === 2 ? '#8a8a8a' : era === 3 ? '#3b2a22' : '#4a3426';
-    const wetCol = era === 2 ? '#3a3a3a' : era === 3 ? '#22160f' : '#2e1f15';
-    const sw = w / 2 - 6;
-    let soil = `<path class="soil" d="M${-sw} 6Q${-sw * 0.6} -6 0 -5Q${sw * 0.6} -6 ${sw} 6Z" fill="${soilCol}" data-dry="${soilCol}" data-wet="${wetCol}" stroke="${line}" stroke-width="${lw * 0.6}"/>`;
-    const Rg = rng(w * 7 + h);
-    let grit = '';
-    const gritCols = era === 2 ? ['#555', '#fff'] : era === 3 ? ['#6b5446', '#8a7262', '#2a1c16'] : ['#6e5442', '#8c7058', '#2e2018'];
-    for (let i = 0; i < Math.round(w / 3.2); i++) {
-      const x = (Rg() * 2 - 1) * sw * 0.92;
-      const y = -4 + (Math.abs(x) / sw) * 8 + Rg() * 2.5;
-      grit += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(0.7 + Rg() * 1.1)}" fill="${gritCols[i % gritCols.length]}"/>`;
-    }
-    soil += grit;
+    const soil = soilFor(w, era, line, lw, h);
 
     let bodyD = '', body = '', extra = '';
     if (type === 'training') {
@@ -641,5 +649,5 @@
     return `<g class="moss">${s}</g>`;
   }
 
-  BD.tree = { SPECIES, POTS, render, shoots, pot, moss, build };
+  BD.tree = { SPECIES, POTS, render, shoots, pot, moss, build, soilFor };
 })();
