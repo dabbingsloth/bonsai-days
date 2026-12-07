@@ -57,11 +57,10 @@
   function initTitle() {
     $('#title-art').innerHTML = BD.art.title();
     fitTitle();
-    // admin door: one spray dot above the wave's crest. A single tap opens the (password-protected) admin page.
-    // It sits on top of the print's paper texture so it can be tapped; the larger invisible ring makes it easy to hit.
+    // admin door: the curled tip of the wave (the foam hook on its left). One tap opens the
+    // password-protected admin page. An invisible hit area sits on top of the print's paper texture.
     $('#title-art').insertAdjacentHTML('beforeend', `<g id="wave-door" style="cursor:pointer">
-      <circle cx="930" cy="252" r="26" fill="#000" opacity="0" pointer-events="all"/>
-      <circle cx="930" cy="252" r="7" fill="#f6efdc" opacity=".95"/></g>`);
+      <circle cx="955" cy="425" r="80" fill="#000" opacity="0" pointer-events="all"/></g>`);
     const door = (e) => { e.preventDefault(); location.href = 'admin.html'; };
     $('#wave-door').addEventListener('click', door);
     $('#wave-door').addEventListener('touchend', door);
