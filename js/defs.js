@@ -5,18 +5,21 @@
   const { rng, f } = BD.util;
 
   // Japanese maple: 7 deeply cut, pointed, finely toothed lobes; origin = end of the leaf stalk.
-  function mapleOutline() {
-    const cy = -11, rs = 3.2;
-    const lobes = [-180, -150, -120, -90, -60, -30, 0];
-    const R = [6.5, 10, 12.5, 13.5, 12.5, 10, 6.5];
+  // (young=true: a seedling's first leaf, with five broad, shallow lobes so it reads as a maple
+  //  leaf even when tiny, instead of a spiky star)
+  function mapleOutline(young) {
+    const cy = young ? -10 : -11, rs = young ? 5.6 : 3.2;
+    const lobes = young ? [-170, -130, -90, -50, -10] : [-180, -150, -120, -90, -60, -30, 0];
+    const R = young ? [7.5, 10.5, 12.5, 10.5, 7.5] : [6.5, 10, 12.5, 13.5, 12.5, 10, 6.5];
+    const half = young ? 21 : 15;
     const pts = [];
     for (let i = 0; i < 240; i++) {
       const phi = -195 + i * 1.5;
       let r = rs * 0.9;
       for (let k = 0; k < lobes.length; k++) {
         const dx = phi - lobes[k];
-        if (Math.abs(dx) <= 15) {
-          const x = dx / 15;
+        if (Math.abs(dx) <= half) {
+          const x = dx / half;
           const prof = 0.55 * Math.pow(1 - Math.abs(x), 1.4) + 0.45 * Math.pow(Math.cos((Math.PI * x) / 2), 2);
           r = rs + (R[k] - rs) * prof;
           r += (0.5 * R[k]) / 13 * Math.abs(Math.sin((dx * Math.PI) / 5)) * (1 - Math.abs(x)); // serration
@@ -73,7 +76,7 @@
   }
 
   function build() {
-    const maple = mapleOutline();
+    const maple = mapleOutline(), mapleY = mapleOutline(true);
     const needles = pineTuft(11, 15, 16), needlesB = pineTuft(23, 11, 13), needlesBack = pineTuft(37, 12, 14.5);
     const jun = juniperSpray();
     const candle = 'M-1.7 0Q-2.3 -8 0 -15Q2.3 -8 1.7 0Z';
@@ -89,6 +92,9 @@
       <g id="lf${e}-maple"><path d="${maple.d}" stroke="${s.line}" stroke-width="${s.lw}" stroke-linejoin="round"/>
         <path d="${maple.veins}" fill="none" stroke="currentColor" stroke-width="${e === 3 ? 0.45 : 0.5}" opacity="${e === 3 ? 0.55 : 0.9}"/>
         <path d="${maple.stalk}" fill="none" stroke="${e === 2 ? '#111' : e === 3 ? '#7a4a3a' : '#6a3a28'}" stroke-width="${e === 2 ? 1.1 : 1.3}" stroke-linecap="round"/></g>
+      <g id="lf${e}-mapley"><path d="${mapleY.d}" stroke="${s.line}" stroke-width="${s.lw}" stroke-linejoin="round"/>
+        <path d="${mapleY.veins}" fill="none" stroke="currentColor" stroke-width="${e === 3 ? 0.45 : 0.5}" opacity="${e === 3 ? 0.55 : 0.9}"/>
+        <path d="M0 .5L0 -6" fill="none" stroke="${e === 2 ? '#111' : e === 3 ? '#7a4a3a' : '#6a3a28'}" stroke-width="1.1" stroke-linecap="round"/></g>
       <g id="lf${e}-pine"><path d="${needlesBack}" fill="none" stroke="currentColor" stroke-width="${s.needleW}" stroke-linecap="round" opacity="${e === 2 ? 0.45 : 0.55}" transform="rotate(14) scale(.92)"/>
         <path d="${needles}" fill="none" stroke="currentColor" stroke-width="${s.needleW}" stroke-linecap="round"/>
         <path d="M-1.3 .5L0 -3.2L1.3 .5Z" fill="${e === 2 ? '#111' : '#6a4a30'}"/></g>

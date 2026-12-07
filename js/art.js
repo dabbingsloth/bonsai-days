@@ -121,7 +121,8 @@
       <path d="M260 730 L300 780 L290 900 M330 716 L360 790 L420 820" stroke="#24170f" stroke-width="2" fill="none"/>
       <path d="M330 716 L400 740 L450 790 L380 770Z" fill="#3e3228"/></g>`;
     const t = BD.tree.render({ species: 'pine', seed: 77, g: 1, style: 'windswept', sweep: 'droop', sun: 'full', season: 'summer', era: 1, ramif: 4 });
-    s += `<g transform="translate(470 726) scale(1.15) scale(-1 1)">${t.svg}</g>`;
+    // (not mirrored: the windswept crown leans out over the water, clear of the title cartouche)
+    s += `<g transform="translate(470 726) scale(1.15)">${t.svg}</g>`;
     // paper grain over everything
     s += `<rect width="1600" height="900" fill="#fff" filter="url(#paperfx)" opacity=".55"/>`;
     return s;

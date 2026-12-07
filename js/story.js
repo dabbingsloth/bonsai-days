@@ -29,6 +29,11 @@
     'care-prune': { cat: 'Care', title: 'Prune in small steps', text: 'Trim the shoots that grow out of the silhouette and leave enough foliage for the tree to feed itself. Many small cuts over time are better than one big one.' },
     'care-summer': { cat: 'Care', title: 'Summer heat', text: 'Small pots dry out fast in hot weather. In summer a bonsai may need water more than once a day. Check the soil, not the calendar.' },
     'care-repot': { cat: 'Care', title: 'Repotting', text: 'Young bonsai are repotted every few years, usually in early spring. The roots are trimmed a little and the tree goes into fresh, fast-draining soil.' },
+    // garden notes (unlocked in Your Garden; garden: true keeps them out of the story's note count)
+    'garden-dormancy': { cat: 'Care', garden: true, title: 'Winter rest', text: 'Pines, maples and junipers need a cold winter rest (dormancy). Growth stops and the tree uses little water, so water less often, but never let the soil dry out completely.' },
+    'garden-frost': { cat: 'Care', garden: true, title: 'Protecting pots from frost', text: 'Roots in a small pot are far more exposed than roots in the ground. In hard frosts keepers move bonsai to a sheltered, unheated place or bury the pots in mulch, and keep them out of drying winter wind.' },
+    'garden-autumn': { cat: 'Care', garden: true, title: 'Why maples turn red', text: 'As autumn days shorten and nights cool, a maple stops making green chlorophyll. Red pigments (anthocyanins) form in the leaves, and the colour is usually strongest after sunny days and cool nights.' },
+    'garden-scorch': { cat: 'Care', garden: true, title: 'Leaf scorch', text: 'Hot afternoon sun and drying wind can brown the edges of thin maple leaves. Afternoon shade in midsummer, and never letting the pot dry out, keeps the leaves fresh.' },
     'care-steps': { cat: 'Care', title: 'Never too much at once', text: 'A tree that loses too much foliage in one session can go into shock. Growers usually remove only a portion at a time and let the tree recover before the next step.' },
     // history
     'hist-penjing': { cat: 'History', title: 'Penjing: tray scenery', text: 'Bonsai grew out of penjing (盆景, "tray scenery"), the Chinese art of creating miniature landscapes with trees and stones in a container.' },
@@ -171,8 +176,9 @@
         J(S('Now, a decision. Your trunk is still young and soft. With copper wire we can guide it. The shape you choose now, the tree will remember for its whole life.'), 'care-wire'),
         J(S('The red line shows where the wire will lead it. Choose its style.'), 'design-styles'),
       ],
-      act: { type: 'choice', key: 'style', prompt: 'Choose a style for the trunk', options: STYLE_OPTIONS, guide: true },
+      act: { type: 'choice', key: 'style', prompt: 'Choose a style for the trunk', options: STYLE_OPTIONS, guide: true, wire: true },
       after: (st) => [
+        S('Snug, but not tight. Good.'),
         S({ formal: 'Straight and honest. The hardest style, because there is nowhere to hide.', informal: 'The curve of a river. Movement, but peace.', windswept: 'A tree with a story. Every branch remembers the storm.' }[st.choices.style]),
         S('We will take the wire off before it bites into the bark. Patience, but not too much patience.'),
       ],
@@ -205,7 +211,7 @@
         S('My teacher’s teacher came here then, with his trees on a cart. That is why you are standing in Ōmiya today.'),
         J(S('Summer heat. A small pot dries fast. Outside on the bench it may need water twice a day. Today, give it a long drink.'), 'care-summer'),
       ],
-      act: { type: 'water', zone: [0.7, 0.88] },
+      act: { type: 'water', zone: [0.58, 0.92], rate: 0.42, hint: 'Summer heat. The pot drinks fast today. Touch the soil, then pour generously.' },
       after: () => [A('Look at it drink! I need to draw this panel.')],
     },
     {
@@ -216,9 +222,11 @@
         A('Grandpa says the pot is the picture frame. Wrong frame, ruined picture.'),
         J(S('A rough rule: earthy unglazed pots for evergreens like pines and junipers, glazed colour for maples and flowering trees. Rules are where you start, not where you end.'), 'design-pots'),
         J(S('We trim the roots a little and put it back in your pot with fresh, gritty soil that drains fast.'), 'care-repot'),
-        S('After repotting, water slowly and fully, until it runs clear from the holes. It settles the new soil around the roots.'),
+        S('Cut the thick roots that circle around the bottom or hang too long. Leave the fine, hairy ones. Those are feeder roots: they do the drinking.'),
+        S('After repotting, water slowly and fully, until it runs clear from the holes. Gently, or the new soil washes away.'),
       ],
-      act: { type: 'water', zone: [0.74, 0.92] },
+      jump: 'one year later',
+      act: { type: 'water', zone: [0.84, 0.95], rate: 0.15, gentle: true, roots: true, hint: 'Fresh soil. Pour slowly and gently, all the way to the top of the zone.' },
       after: (st) => {
         if (!st.potDesign) return [S('Fresh soil, trimmed roots. It will grow well this year.'), A('Look at it drink! I need to draw this panel.')];
         const d = st.potDesign;
@@ -255,10 +263,11 @@
         S('Third: asymmetry. Not a lollipop. The lowest branch on one side, the next on the other, the apex on top. A lopsided triangle.'),
         J(S('And fourth, the most important: the empty space between branches. We call it ma. Birds must be able to fly through the tree.'), 'design-ma'),
         A('So you’re designing the gaps.'),
-        S('Exactly. Now clear the space. Cut the shoots that fill the gaps.'),
+        S('Exactly. Now clear the space. Cut the soft shoots that poke out of the outline.'),
+        S('But careful. Not everything green is in the way. A woody branch growing into an empty space may be the branch the design needs. Leave that one.'),
       ],
-      act: { type: 'prune', n: 4 },
-      after: () => [A('Whoa. It looks... bigger? With less?'), S('That is ma.')],
+      act: { type: 'prune', n: 4, keep: ['branch'], tip: 'Cut soft green shoots that break the outline. Leave woody branches that fill a gap.' },
+      after: (st, res) => res.wrong ? [A('Oops. Grandpa’s face did the thing.'), S('It is only a branch. The tree will offer another. That is ma too: learning what to leave.')] : [A('Whoa. It looks... bigger? With less?'), S('That is ma. And you left the branch it needs. Good eyes.')],
     },
     {
       intro: [
@@ -283,7 +292,7 @@
         A('A tree that survived the bomb, given as a gift to the country that dropped it. That’s the last panel of my chapter.'),
         S('Peace takes patience too. Now, a few shoots have run wild.'),
       ],
-      act: { type: 'prune', n: 3 },
+      act: { type: 'prune', n: 3, keep: ['branch'], tip: 'Cut soft shoots that break the outline. Leave woody branches that fill a gap.' },
       after: () => [S('Aoi, show our friend your new drawings next time. The ones on the tablet.'), A('Oh, you are NOT ready.')],
     },
     // ---------------- ERA III ----------------
@@ -291,12 +300,14 @@
       intro: [
         A('New chapter, new tools! I’m painting on a tablet now. Glow, gradients, light. Look at your tree!'),
         S('It looks like it is made of fireflies.'),
-        J(A('After the war, people who had lived in Japan carried bonsai home with them. In California, a Japanese-American teacher named John Naka taught thousands of students.'), 'hist-naka'),
+        A('But first, a quick rewind. Even before the 1976 gift, bonsai had already started to travel.'),
+        J(A('After the war, in the 1950s and ’60s, people who had lived in Japan carried bonsai home with them. In California, a Japanese-American teacher named John Naka taught thousands of students.'), 'hist-naka'),
         S('Naka-sensei’s juniper forest, "Goshin", protector of the spirit, stands in that same museum in Washington.'),
         J(A('In 1989 the first World Bonsai Convention was held right here in Ōmiya. In 2017 it came back to Saitama, with visitors from all over the world.'), 'hist-wbc'),
         J(A('And now people post their trees online every day. There are clubs on every continent. Well, maybe not Antarctica.'), 'hist-global'),
         S('The trees are the same. Only the way we gather has changed. Water, please.'),
       ],
+      jump: 'years later',
       act: { type: 'water', zone: [0.66, 0.8] },
       after: () => [A('Ten points for posture. I’m posting the drip shot.')],
     },
@@ -304,10 +315,10 @@
       intro: [
         J(S('In 2010 the city opened a bonsai art museum, a few minutes’ walk from my gate. People come from everywhere to see trees older than their countries.'), 'hist-museum'),
         A('Half of Grandpa’s friends have trees in there. It’s basically his group chat.'),
-        S({ pine: 'In autumn we thin the pine: old needles out, strong pairs left, so light can reach inside.', maple: 'The leaves will turn soon. Cut the long shoots, but leave the buds that will open next spring.', juniper: 'Junipers grow strong in autumn. Thin it so the air can move through the foliage.' }),
+        S({ pine: 'In autumn we thin the pine: cut the long shoots, but leave the fat buds. Those are next year’s candles.', maple: 'The leaves will turn soon. Cut the long shoots, but leave the buds that will open next spring.', juniper: 'Junipers grow strong in autumn. Thin the long shoots so air can move, but leave the small new tips that fill the pads.' }),
         J(S('Remember: small steps. Never take too much at once. A tree that loses too much in one day goes into shock.'), 'care-steps'),
       ],
-      act: { type: 'prune', n: 4 },
+      act: { type: 'prune', n: 4, keep: ['bud'], tip: { pine: 'Cut the long shoots. Leave the plump buds.', maple: 'Cut the long shoots. Leave the fat red buds: next spring’s leaves.', juniper: 'Cut the long shoots. Leave the small tips inside the pad.' } },
       after: () => [A('Ooh, before-and-after post. Okay, this one is going everywhere.')],
     },
     {
@@ -326,23 +337,26 @@
     },
     {
       intro: [
-        N('When you arrive, Sensei is sitting very still, watching the light move across the sill.'),
+        N('It rained hard in the night. When you arrive, Sensei is sitting very still, watching the light move across the sill.'),
         S('Some of my trees were old before I was born. Some will be here long after I am gone.'),
         J(S('A bonsai is never owned. It is borrowed: from the keepers before, for the keepers after.'), 'hist-generations'),
         A('Grandpa’s giving me the old white pine. The big one. I have no idea what I’m doing.'),
         S('Neither did I. Neither did my teacher. That is how it works.'),
-        S('Today I will only watch. Water it alone.'),
+        S('Today I will only watch. Look after it alone. Do what the tree needs, not what the calendar says.'),
       ],
-      act: { type: 'water', zone: [0.68, 0.8] },
-      after: () => [S('You did not look at me once. You looked at the soil. Good.')],
+      act: { type: 'water', zone: [0.68, 0.8], damp: true },
+      after: (st, res) => res.left
+        ? [S(res.touched ? 'You touched the soil, and you left the can on the sill. You did not look at me once. You looked at the soil. Good.' : 'You left it. Good. Next time, touch the soil first, so you know why.'), A('Grandpa’s been waiting fifteen days to see someone NOT water a tree.')]
+        : [S('Even I still reach for the can out of habit. Touch first, then decide. That is the whole lesson.')],
     },
     {
       intro: [
-        N('Today the tree leaves the windowsill for one afternoon. Aoi has set up a display in the alcove.'),
+        N('Today the tree leaves the windowsill for one afternoon. Aoi has set up a display in the alcove, the tokonoma.'),
         J(S('In a formal display the tree sits in the tokonoma, an alcove, with a hanging scroll and a small accent plant. Together they tell the season.'), 'design-display'),
         A((st) => `I’m livestreaming it. Two hundred people in eleven countries are watching your ${TREE_WORD[st.species]} right now. No pressure.`),
         S('One last trim before the guests arrive. Only what is necessary.'),
       ],
+      scene: 'toko', // drawn in the tokonoma display alcove instead of on the windowsill
       act: { type: 'prune', n: 2 },
       after: (st) => [
         S('There. Look at it. When you came here, it was a promise in your hand.'),
@@ -351,5 +365,59 @@
     },
   ];
 
-  BD.story = { CHAR, ERAS, JOURNAL, DAYS, SEASONS, SEASON_LABEL, PASS, TREE_WORD };
+  // Your Garden: one short, optional line now and then (about one visit in four). No lessons.
+  // when: optional filters { season, species, era }
+  const GARDEN_LINES = {
+    dry: [
+      S('The surface is pale. It is asking for a drink.'),
+      A('Dry as my eraser. Water time.'),
+      S('Touch it first. Your fingers know more than the calendar.'),
+    ],
+    damp: [
+      S('The soil is still dark. Let it rest today.'),
+      A('Still damp. Even I know that one now.'),
+      S('Wet soil, quiet roots. Leave the can where it is.'),
+    ],
+    pruned: [
+      S('Small cuts, often. You are learning the rhythm.'),
+      A('Another before-and-after. My followers love this tree.'),
+    ],
+    spring: [
+      S('Spring. Everything wants to grow at once. Watch for long shoots.'),
+      A('New leaves! I need a lighter green.'),
+    ],
+    summer: [
+      S('Summer. A small pot can dry out before lunch. Check it often.'),
+      A('It’s so hot. Even the tree looks like it wants a fan.'),
+    ],
+    autumn: [
+      S('Autumn. Growth slows down. The tree is storing food for winter.'),
+      Object.assign(A('Your maple’s going red. I’m drawing it tonight.'), { when: { species: 'maple' } }),
+    ],
+    winter: [
+      S('Winter. It is resting. Water less, but never let it dry out completely.'),
+      A('Snow on the bench. The trees look like they’re wearing hats.'),
+      Object.assign(A('Bare branches are my favourite to draw. All lines, no leaves.'), { when: { species: 'maple' } }),
+    ],
+    pine: [
+      S('A black pine keeps its needles for years. It is never in a hurry.'),
+      A('Pine needles come in pairs. Like Grandpa and his tea.'),
+    ],
+    maple: [
+      S('A maple shows you every season. That is why we forgive it for being fussy.'),
+    ],
+    juniper: [
+      S('Junipers like moving air. Let the wind through it.'),
+      A('The deadwood on these looks like driftwood. So good.'),
+    ],
+    neglected: [
+      S('It has been waiting for you. The leaves droop when the roots go thirsty. Water it, and it will forgive you.'),
+      A('Uh-oh. It looks sad. Give it a drink, quick.'),
+      S('Ah, you came back. It is tired, not lost. A few good days will bring it round.'),
+    ],
+    ink: [A('Ink mode! Everything looks better in black and white. Mostly.')],
+    light: [A('Glow mode. Your garden looks like a night market.')],
+  };
+
+  BD.story = { CHAR, ERAS, JOURNAL, DAYS, SEASONS, SEASON_LABEL, PASS, TREE_WORD, GARDEN_LINES, SUN_OPTIONS, STYLE_OPTIONS, SWEEP_OPTIONS };
 })();

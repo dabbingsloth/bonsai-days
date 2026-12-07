@@ -17,16 +17,21 @@
     tall: { name: 'Tall cascade', jp: '懸崖', w: 156, h: 98, desc: 'For trees that tumble over the edge.' },
   };
   // c = body, d = shadow, l = light, t = rim / edge colour; fx = surface effects
+  // phrase = the name as it reads inside a sentence (glaze names keep their capitals)
   const GLAZES = {
-    brown: { name: 'Brown clay', jp: '朱泥', unglazed: true, c: '#7c4430', d: '#5a2e20', l: '#9c6248', t: '#8a5038', fx: ['speckle'] },
-    red: { name: 'Red clay', jp: '紅泥', unglazed: true, c: '#a8553a', d: '#7a3624', l: '#c97a5a', t: '#b86448', fx: ['speckle'] },
-    grey: { name: 'Grey stoneware', jp: '烏泥', unglazed: true, c: '#77716a', d: '#55504a', l: '#9a948a', t: '#857f76', fx: ['speckle'] },
-    cobalt: { name: 'Cobalt blue', jp: '瑠璃釉', c: '#2f5597', d: '#1d3870', l: '#6f97d6', t: '#3d66aa', fx: ['gloss'] },
-    celadon: { name: 'Celadon', jp: '青磁', c: '#9fbfa6', d: '#6f9478', l: '#d6eadb', t: '#aecdb4', fx: ['gloss', 'crackle'] },
-    tenmoku: { name: 'Tenmoku', jp: '天目', c: '#2e1c14', d: '#160c08', l: '#6a4028', t: '#a8642a', fx: ['gloss', 'hare'] },
-    shino: { name: 'Shino white', jp: '志野', c: '#e8dcc6', d: '#c4b498', l: '#faf4e8', t: '#e0c8a8', fx: ['blush', 'pinholes'] },
-    ash: { name: 'Ash drip', jp: '灰釉', c: '#6a5a3e', d: '#4a3e2a', l: '#8a7a5a', t: '#7f9a5a', fx: ['drip'], drip: '#7f9a5a' },
-    namako: { name: 'Namako blue', jp: '海鼠釉', c: '#5a3a2a', d: '#3a2418', l: '#7a5a48', t: '#5a7fae', fx: ['drip', 'gloss'], drip: '#5a7fae' },
+    brown: { name: 'Brown clay', phrase: 'Brown clay', jp: '朱泥', unglazed: true, c: '#7c4430', d: '#5a2e20', l: '#9c6248', t: '#8a5038', fx: ['speckle'] },
+    red: { name: 'Red clay', phrase: 'Red clay', jp: '紅泥', unglazed: true, c: '#a8553a', d: '#7a3624', l: '#c97a5a', t: '#b86448', fx: ['speckle'] },
+    grey: { name: 'Grey stoneware', phrase: 'Grey stoneware', jp: '烏泥', unglazed: true, c: '#77716a', d: '#55504a', l: '#9a948a', t: '#857f76', fx: ['speckle'] },
+    cobalt: { name: 'Cobalt blue', phrase: 'Cobalt blue', jp: '瑠璃釉', c: '#2f5597', d: '#1d3870', l: '#6f97d6', t: '#3d66aa', fx: ['gloss'] },
+    celadon: { name: 'Celadon', phrase: 'Celadon', jp: '青磁', c: '#9fbfa6', d: '#6f9478', l: '#d6eadb', t: '#aecdb4', fx: ['gloss', 'crackle'] },
+    tenmoku: { name: 'Tenmoku', phrase: 'Tenmoku', jp: '天目', c: '#2e1c14', d: '#160c08', l: '#6a4028', t: '#a8642a', fx: ['gloss', 'hare'] },
+    shino: { name: 'Shino white', phrase: 'Shino white', jp: '志野', c: '#e8dcc6', d: '#c4b498', l: '#faf4e8', t: '#e0c8a8', fx: ['blush', 'pinholes'] },
+    ash: { name: 'Ash drip', phrase: 'Ash drip', jp: '灰釉', c: '#6a5a3e', d: '#4a3e2a', l: '#8a7a5a', t: '#7f9a5a', fx: ['drip'], drip: '#7f9a5a' },
+    // Namako ("sea cucumber"): a mottled blue-grey to blue-green glaze, pale where it runs thick
+    namako: { name: 'Namako blue', phrase: 'Namako blue', jp: '海鼠釉', c: '#4c6c80', d: '#2c4454', l: '#8fb2be', t: '#3f5a6a', fx: ['mottle', 'drip', 'gloss'], drip: '#a9c8cf', mottle: ['#6f9aa0', '#3a5868', '#9cbcc4'] },
+    // garden rewards: hidden in the studio until unlocked
+    oribe: { name: 'Oribe green', phrase: 'Oribe green', jp: '織部', locked: true, c: '#3f6e4a', d: '#24432c', l: '#86a77c', t: '#5a7a4a', fx: ['gloss', 'drip'], drip: '#79a060' },
+    kaki: { name: 'Persimmon', phrase: 'Persimmon', jp: '柿釉', locked: true, c: '#a4522a', d: '#6e2e16', l: '#d4844c', t: '#8a4020', fx: ['gloss', 'hare'] },
   };
   const FEET = { cloud: { name: 'Cloud feet', jp: '雲足' }, bracket: { name: 'Bracket feet', jp: '切足' }, none: { name: 'Flat base', jp: '平底' } };
   const RIMS = { straight: { name: 'Straight rim', jp: '直縁' }, lipped: { name: 'Outward lip', jp: '外縁' }, rolled: { name: 'Rolled rim', jp: '玉縁' } };
@@ -43,8 +48,13 @@
     dragonfly: { name: 'Dragonfly', svg: (c) => `<path d="M0 -8V10" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><g fill="${c}" opacity=".85"><ellipse cx="-6" cy="-4" rx="6.5" ry="2"/><ellipse cx="6" cy="-4" rx="6.5" ry="2"/><ellipse cx="-5.4" cy="0" rx="5.6" ry="1.8"/><ellipse cx="5.4" cy="0" rx="5.6" ry="1.8"/></g><circle cy="-9" r="1.8" fill="${c}"/>` },
     dots: { name: 'Dots', svg: (c) => `<g fill="${c}">${[[0, 0, 2.6], [-6, 3, 1.8], [6, 3, 1.8], [-3, -5, 1.5], [4, -5, 1.5], [0, 7, 1.2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>` },
     band: { name: 'Band', band: true },
+    // garden rewards
+    yukiwa: { name: 'Snow ring', locked: true, svg: (c) => `<path d="${[0, 60, 120, 180, 240, 300].map((a, i) => { const r = Math.PI / 180; const x0 = 9 * Math.cos(a * r), y0 = 9 * Math.sin(a * r), x1 = 9 * Math.cos((a + 60) * r), y1 = 9 * Math.sin((a + 60) * r); return `${i ? '' : `M${x0.toFixed(1)} ${y0.toFixed(1)}`}A4.6 4.6 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)}`; }).join('')}Z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>` },
+    momiji: { name: 'Maple leaf', locked: true, svg: (c) => `<path d="M0 9V2M0 2L-9 -1L-5 -3L-8 -8L-3 -6L0 -11L3 -6L8 -8L5 -3L9 -1Z" fill="${c}" stroke="${c}" stroke-width="1" stroke-linejoin="round"/>` },
   };
 
+  // reward glazes and motifs earned in Your Garden (filled in by garden.js)
+  const unlocked = new Set();
   const DEFAULT = { shape: 'rect', glaze: 'brown', feet: 'bracket', rim: 'lipped', stamps: [], strokes: [] };
 
   // Haruki-sensei's suggestions for each tree. These follow common bonsai guidelines (unglazed,
@@ -95,6 +105,12 @@
     const painted = d.stamps.length + d.strokes.length ? ', hand-decorated' : '';
     return `${g.name} ${sh.name.toLowerCase()}${painted}`;
   }
+  // the pot as it reads inside a sentence: "hand-decorated Shino white oval pot"
+  function phrase(d) {
+    d = normalise(d);
+    const g = GLAZES[d.glaze], sh = SHAPES[d.shape];
+    return `${d.stamps.length + d.strokes.length ? 'hand-decorated ' : ''}${g.phrase} ${sh.name.toLowerCase()} pot`;
+  }
 
   // manga era: everything becomes a flat grey from its lightness
   function grey(c) {
@@ -119,8 +135,19 @@
       facets = `M${f(-w * 0.31)} ${y0}L${f(-w * 0.29)} ${y1}M${f(w * 0.31)} ${y0}L${f(w * 0.29)} ${y1}`;
     } else if (d.shape === 'slab') body = `M${-w / 2} ${y0}L${w / 2} ${y0}L${w / 2 - 3} ${y1}L${-w / 2 + 3} ${y1}Z`;
     else body = `M${-w / 2 + 3} ${y0}L${w / 2 - 3} ${y0}L${w / 2 - 9} ${y1}L${-w / 2 + 9} ${y1}Z`; // tall
-    // narrowest width of the face, for keeping decoration on the pot
-    return { w, h, y0, y1, body, facets, feetH };
+    // underside height at x: the oval's base curves up towards its ends, so feet must follow it
+    const bottomAt = (x) => {
+      if (d.shape !== 'oval') return y1;
+      const ax = Math.abs(x), P = [[w / 2 - 2, y0], [w / 2 - 6, y1 + 2], [w / 2 - 40, y1], [0, y1]];
+      let best = y1;
+      for (let i = 0; i <= 60; i++) {
+        const t = i / 60, u = 1 - t, k = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+        const bx = k.reduce((a, c, j) => a + c * P[j][0], 0), by = k.reduce((a, c, j) => a + c * P[j][1], 0);
+        if (bx >= ax) best = by; // last sample still outside x
+      }
+      return Math.min(y1, best);
+    };
+    return { w, h, y0, y1, body, facets, feetH, bottomAt };
   }
 
   // ---------- render ----------
@@ -146,12 +173,15 @@
 
     // feet first (they sit behind the body's lower edge)
     if (d.feet !== 'none') {
-      const fx = d.shape === 'tall' ? w / 2 - 22 : d.shape === 'slab' ? w / 2 - 34 : w / 2 - 28;
+      const fx = d.shape === 'tall' ? w / 2 - 22 : d.shape === 'slab' ? w / 2 - 34 : d.shape === 'oval' ? w / 2 - 46 : w / 2 - 28;
       [-1, 1].forEach((s) => {
         const x = s * fx;
+        // top of the foot tucks up under the body, following the oval's curved base
+        const ti = f(g.bottomAt(x - s * 14) - 3), to = f(g.bottomAt(x + s * 14) - 3);
+        const [tl, tr] = s < 0 ? [to, ti] : [ti, to];
         const dd = d.feet === 'cloud'
-          ? `M${x - 13} ${y1 - 2}C${x - 15} ${h - 2} ${x - 10} ${h} ${x - 4} ${h}H${x + 4}C${x + 10} ${h} ${x + 15} ${h - 2} ${x + 13} ${y1 - 2}Z`
-          : `M${x - 14} ${y1 - 2}H${x + 14}L${x + 10} ${h}H${x - 10}Z`;
+          ? `M${x - 13} ${tl}L${x - 13} ${y1 - 2}C${x - 15} ${h - 2} ${x - 10} ${h} ${x - 4} ${h}H${x + 4}C${x + 10} ${h} ${x + 15} ${h - 2} ${x + 13} ${y1 - 2}L${x + 13} ${tr}Z`
+          : `M${x - 14} ${tl}L${x - 14} ${y1 - 2}L${x - 10} ${h}H${x + 10}L${x + 14} ${y1 - 2}L${x + 14} ${tr}Z`;
         body += `<path d="${dd}" fill="${D}" stroke="${line}" stroke-width="${lw * 0.8}"/>`;
         if (d.feet === 'cloud') body += `<path d="M${x - 6} ${h - 3}q2 -4 5 -2q2 2 -1 3" fill="none" stroke="${era === 2 ? '#111' : L}" stroke-width="1" opacity=".8"/>`;
       });
@@ -163,6 +193,13 @@
     const fx = G.fx;
     if (fx.includes('speckle')) {
       for (let i = 0; i < w / 2.2; i++) surf += `<circle cx="${f((R() - 0.5) * w)}" cy="${f(y0 + R() * (y1 - y0))}" r="${f(0.5 + R() * 0.8)}" fill="${R() < 0.5 ? D : L}" opacity=".7"/>`;
+    }
+    if (fx.includes('mottle')) { // soft clouds of blue-grey and blue-green, like Namako glaze
+      for (let i = 0; i < w / 9; i++) {
+        const mc = col(G.mottle[i % G.mottle.length]);
+        surf += `<ellipse cx="${f((R() - 0.5) * w)}" cy="${f(y0 + R() * (y1 - y0))}" rx="${f(5 + R() * 12)}" ry="${f(2.5 + R() * 5)}" fill="${mc}" opacity="${f((0.35 + R() * 0.3) * 100) / 100}"/>`;
+      }
+      for (let i = 0; i < w / 6; i++) surf += `<circle cx="${f((R() - 0.5) * w)}" cy="${f(y0 + R() * (y1 - y0))}" r="${f(0.6 + R() * 1.2)}" fill="${col('#d6e6ea')}" opacity=".5"/>`;
     }
     if (fx.includes('drip')) {
       const dc = col(G.drip);
@@ -272,12 +309,12 @@
     function panel() { return tip() + panelBody(); }
     function panelBody() {
       if (tab === 'shape') return `<div class="ps-grid">${Object.entries(SHAPES).map(([k, o]) => opt('shape', k, o, d.shape === k, mini(Object.assign({}, d, { shape: k, stamps: [], strokes: [] })))).join('')}</div>`;
-      if (tab === 'glaze') return `<div class="ps-grid ps-glazes">${Object.entries(GLAZES).map(([k, o]) => opt('glaze', k, Object.assign({}, o, { desc: o.unglazed ? 'Unglazed clay' : 'Glaze' }), d.glaze === k, `<i class="ps-swatch" style="background:linear-gradient(135deg,${o.l},${o.c} 45%,${o.d})${o.drip ? `,${o.drip}` : ''}"></i>`)).join('')}</div>`;
+      if (tab === 'glaze') return `<div class="ps-grid ps-glazes">${Object.entries(GLAZES).filter(([k, o]) => !o.locked || unlocked.has(k) || d.glaze === k).map(([k, o]) => opt('glaze', k, Object.assign({}, o, { desc: o.unglazed ? 'Unglazed clay' : 'Glaze' }), d.glaze === k, `<i class="ps-swatch" style="background:${o.drip ? `linear-gradient(180deg,${o.drip} 0 30%,transparent 30%),` : ''}${o.mottle ? `radial-gradient(circle at 30% 70%,${o.mottle[0]} 0 18%,transparent 19%),radial-gradient(circle at 75% 60%,${o.mottle[2]} 0 14%,transparent 15%),` : ''}linear-gradient(135deg,${o.l},${o.c} 45%,${o.d})"></i>`)).join('')}</div>`;
       if (tab === 'form') return `<div class="ps-sub">Feet</div><div class="ps-grid">${Object.entries(FEET).map(([k, o]) => opt('feet', k, o, d.feet === k)).join('')}</div>
         <div class="ps-sub">Rim</div><div class="ps-grid">${Object.entries(RIMS).map(([k, o]) => opt('rim', k, o, d.rim === k)).join('')}</div>`;
       // decorate
       return `<div class="ps-hint">${tool === 'brush' ? 'Draw on the front of the pot.' : tool === 'band' ? 'Tap the pot to add a band across it.' : 'Tap the pot to stamp a motif.'}</div>
-        <div class="ps-tools">${Object.entries(MOTIFS).map(([k, m]) => `<button class="ps-tool${tool === k ? ' sel' : ''}" data-tool="${k}" aria-pressed="${tool === k}" title="${m.name}">${m.band ? '<svg viewBox="-12 -12 24 24"><path d="M-10 -2H10M-10 2H10" stroke="currentColor" stroke-width="2"/></svg>' : `<svg viewBox="-12 -12 24 24">${m.svg('currentColor')}</svg>`}<span>${m.name}</span></button>`).join('')}
+        <div class="ps-tools">${Object.entries(MOTIFS).filter(([k, m]) => !m.locked || unlocked.has(k)).map(([k, m]) => `<button class="ps-tool${tool === k ? ' sel' : ''}" data-tool="${k}" aria-pressed="${tool === k}" title="${m.name}">${m.band ? '<svg viewBox="-12 -12 24 24"><path d="M-10 -2H10M-10 2H10" stroke="currentColor" stroke-width="2"/></svg>' : `<svg viewBox="-12 -12 24 24">${m.svg('currentColor')}</svg>`}<span>${m.name}</span></button>`).join('')}
           <button class="ps-tool${tool === 'brush' ? ' sel' : ''}" data-tool="brush" aria-pressed="${tool === 'brush'}"><svg viewBox="-12 -12 24 24"><path d="M-8 8C-6 2 -2 2 0 0L8 -8M-8 8C-4 7 -2 5 -1 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Brush</span></button></div>
         <div class="ps-row"><span class="ps-lbl">Colour</span>${Object.entries(INKS).map(([k, c]) => `<button class="ps-ink${ink === k ? ' sel' : ''}" data-ink="${k}" style="background:${c}" aria-label="${INK_NAMES[k]}" aria-pressed="${ink === k}" title="${INK_NAMES[k]}"></button>`).join('')}</div>
         <div class="ps-row"><span class="ps-lbl">Size</span>${[['S', 0.7], ['M', 1], ['L', 1.45]].map(([n, v]) => `<button class="ps-size${size === v ? ' sel' : ''}" data-size="${v}" aria-pressed="${size === v}">${n}</button>`).join('')}
@@ -385,5 +422,5 @@
     };
   }
 
-  BD.pots = { SHAPES, GLAZES, FEET, RIMS, INKS, MOTIFS, RECO, render, describe, normalise, open };
+  BD.pots = { unlocked, SHAPES, GLAZES, FEET, RIMS, INKS, MOTIFS, RECO, render, describe, phrase, normalise, open };
 })();

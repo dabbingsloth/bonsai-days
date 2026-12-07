@@ -10,7 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261207c">
+  <script>
+    // Admin mode (?admin=1) only after signing in on admin.html in this tab; otherwise go and sign in.
+    window.BD_ADMIN = /[?&]admin=1/.test(location.search) && sessionStorage.getItem('bd-admin') === '1';
+    if (/[?&]admin=1/.test(location.search) && !window.BD_ADMIN) location.replace('admin.html');
+  </script>
 </head>
 <body class="era-1">
   <!-- shared SVG definitions (leaf shapes, screentones, filters) -->
@@ -27,6 +32,7 @@
         <div class="load-text">Grinding ink…</div>
       </div>
       <button id="start-btn" class="btn-print begin" hidden>Begin · はじめる</button>
+      <button id="title-garden" class="btn-print garden-btn" hidden>Your Garden · 庭</button>
     </div>
     <div class="title-credit">A game about patience</div>
   </section>
@@ -40,6 +46,7 @@
           <button id="continue-btn" class="btn-print red">Continue</button>
           <span id="continue-meta" class="meta"></span>
         </div>
+        <button id="sel-garden" class="btn-print garden-btn" hidden>Your Garden · 庭</button>
       </div>
       <p class="sel-intro">Haruki-sensei keeps bonsai in Ōmiya, Saitama. He will give you a seedling and let you visit it on his windowsill. Over fifteen days you will water it, prune it, shape it, and hear how this art travelled from China to Japan and around the world.</p>
       <div class="cards"></div>
@@ -72,26 +79,50 @@
     <div id="activity" hidden></div>
     <div id="caption" aria-live="polite"></div>
     <div id="daycard" aria-hidden="true"></div>
-    <div id="toast" role="status"></div>
     <div id="fade"></div>
   </section>
 
   <section id="epilogue" class="screen" hidden aria-label="Epilogue"></section>
+
+  <!-- YOUR GARDEN (unlocks after the story) -->
+  <section id="garden" class="screen" hidden aria-label="Your Garden">
+    <svg id="garden-scene" role="group" aria-label="Your garden shelves"></svg>
+    <canvas id="gparticles" aria-hidden="true"></canvas>
+    <div id="gfade" aria-hidden="true"></div>
+    <div class="ghud">
+      <div id="glabel"></div>
+      <div class="hud-btns">
+        <button id="g-bench" class="hud-btn" hidden>Sensei’s bench</button>
+        <button id="g-journal" class="hud-btn">Journal</button>
+        <button id="g-title" class="hud-btn">Title</button>
+      </div>
+    </div>
+    <div id="gnote" hidden></div>
+    <div class="gbar">
+      <div class="gstyle" role="group" aria-label="Art style">
+        <button class="hud-btn" data-era="1">Woodblock</button><button class="hud-btn" data-era="2">Ink</button><button class="hud-btn" data-era="3">Light</button>
+      </div>
+      <button id="g-next" class="hud-btn g-next">Next day →</button>
+    </div>
+  </section>
   <section id="chapter" class="overlay" hidden></section>
   <section id="journal" class="overlay" hidden></section>
   <section id="potstudio" class="overlay" hidden></section>
   <div id="confirm" hidden></div>
+  <div id="toast" role="status"></div>
 
   <noscript><p style="color:#fff;padding:20px">Bonsai Days needs JavaScript to grow its trees.</p></noscript>
 
-  <script src="js/util.js"></script>
-  <script src="js/defs.js"></script>
-  <script src="js/tree.js"></script>
-  <script src="js/pots.js"></script>
-  <script src="js/scene.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/story.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/util.js?v=20261207c"></script>
+  <script src="js/defs.js?v=20261207c"></script>
+  <script src="js/tree.js?v=20261207c"></script>
+  <script src="js/pots.js?v=20261207c"></script>
+  <script src="js/scene.js?v=20261207c"></script>
+  <script src="js/art.js?v=20261207c"></script>
+  <script src="js/story.js?v=20261207c"></script>
+  <script src="js/garden.js?v=20261207c"></script>
+  <script src="js/game.js?v=20261207c"></script>
+  <script>if (window.BD_ADMIN) document.write('<script src="js/admin.js?v=20261207c"><\/script>');</script>
   <script>BD.game.boot();</script>
 </body>
 </html>

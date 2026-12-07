@@ -9,7 +9,7 @@
    and the grain of the printing block showing through flat colour (see css #tex). */
 (function () {
   const BD = window.BD;
-  const { rng, clamp, lerp, f, mix, ramp, smooth, ribbon } = BD.util;
+  const { rng, clamp, lerp, f, rad, mix, ramp, smooth, ribbon } = BD.util;
 
   const SILL_Y = 488; // pot base sits here
   const WIN = { x0: 240, x1: 760, y0: 60, y1: 470 };
@@ -379,7 +379,8 @@
 
     // a small cartouche and seal printed on the sky, as a woodblock print would carry
     if (era === 1) {
-      s += `<g transform="translate(272 76)">
+      // (placed low on the left of the sky, so the zoomed-in camera never cuts it under the HUD)
+      s += `<g transform="translate(268 188) scale(.82)">
         <rect width="26" height="104" fill="#f3e7c9" stroke="${P.line}" stroke-width="1"/>
         <rect x="2.5" y="2.5" width="21" height="99" fill="none" stroke="${P.line}" stroke-width=".6"/>
         <text x="13" y="10" font-family="'Shippori Mincho','Yu Mincho',serif" font-size="15" fill="#1f1712" writing-mode="vertical-rl" letter-spacing="2">大宮盆栽</text>
@@ -627,31 +628,42 @@
     return s;
   }
 
-  // The can held over the soil (tilted while pouring) and a fine shower from the rose.
-  function pourMarkup(era, pourX, soilY, pouring) {
-    const TILT = 36, IDLE = 8, K = 0.85;
-    const rot = (p, a) => { const r = (a * Math.PI) / 180; return [p[0] * Math.cos(r) - p[1] * Math.sin(r), p[0] * Math.sin(r) + p[1] * Math.cos(r)]; };
-    const rw = rot([ROSE[0] * K, ROSE[1] * K], TILT);
-    const rose = [pourX - 12, soilY - 70];
-    const ox = rose[0] - rw[0], oy = rose[1] - rw[1];
-    const a = ((SPOUT_ANG + TILT) * Math.PI) / 180, dir = [Math.cos(a), Math.sin(a)], perp = [-Math.sin(a), Math.cos(a)];
+  // The can held over the pot by its top handle. At rest (tilt 0) the spout points gently forward
+  // over the soil; while pouring (tilt 1) it tips around the hand and the rose sits just above the
+  // soil, so the shower lands in the pot. The game animates tilt between the two.
+  const HANDLE = [0, -88]; // where the hand holds the can, in the can's own coordinates
+  const TILT_REST = 8, TILT_POUR = 55;
+  const rot = (p, a) => { const r = (a * Math.PI) / 180; return [p[0] * Math.cos(r) - p[1] * Math.sin(r), p[0] * Math.sin(r) + p[1] * Math.cos(r)]; };
+  function canPose(roseX, soilY, K) {
+    // place the hand so that, fully tipped, the rose is 30 units above the soil at roseX
+    const r = rot([(ROSE[0] - HANDLE[0]) * K, (ROSE[1] - HANDLE[1]) * K], TILT_POUR);
+    const hx = roseX - r[0], hy = soilY - 30 - r[1];
+    return (tilt) => `translate(${f(hx)} ${f(hy)}) rotate(${f(lerp(TILT_REST, TILT_POUR, tilt))}) scale(${f(K * 100) / 100}) translate(${-HANDLE[0]} ${-HANDLE[1]})`;
+  }
+  function pourMarkup(era, roseX, soilY, K) {
+    const pose = canPose(roseX, soilY, K);
+    const rose = [roseX, soilY - 30];
+    const a = ((SPOUT_ANG + TILT_POUR) * Math.PI) / 180, dir = [Math.cos(a), Math.sin(a)], perp = [-Math.sin(a), Math.cos(a)];
     const col = era === 2 ? '#444' : era === 3 ? '#c4f8ff' : '#6f9fd8';
     let st = '';
     for (let i = -3; i <= 3; i++) {
-      const sx = rose[0] + perp[0] * i * 2.4 * K + dir[0] * 3, sy = rose[1] + perp[1] * i * 2.4 * K + dir[1] * 3;
-      const ex = sx + dir[0] * 26 + i * 3.5, ey = soilY - 1;
-      const cx = sx + dir[0] * 22, cy = sy + dir[1] * 22 + 6;
-      st += `<path d="M${f(sx)} ${f(sy)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke-dasharray="${6 + (i & 1) * 3} 5"><animate attributeName="stroke-dashoffset" from="${i * 3}" to="${i * 3 - 22}" dur="${0.38 + (i & 1) * 0.08}s" repeatCount="indefinite"/></path>`;
+      // each jet leaves the rose along the spout, then falls to the soil
+      const sx = rose[0] + perp[0] * i * 2.6 * K + dir[0] * 4 * K, sy = rose[1] + perp[1] * i * 2.6 * K + dir[1] * 4 * K;
+      const ex = sx + 12 + i * 2.2, ey = soilY - 1;
+      const cx = sx + dir[0] * 12, cy = sy + dir[1] * 12;
+      st += `<path d="M${f(sx)} ${f(sy)}Q${f(cx)} ${f(cy)} ${f(ex)} ${f(ey)}" stroke-dasharray="${5 + (i & 1) * 3} 4"><animate attributeName="stroke-dashoffset" from="${i * 3}" to="${i * 3 - 18}" dur="${0.34 + (i & 1) * 0.08}s" repeatCount="indefinite"/></path>`;
     }
     let splash = '';
     for (let i = 0; i < 6; i++) {
-      const x = rose[0] + dir[0] * 26 + (i - 2.5) * 5;
+      const x = rose[0] + 12 + (i - 2.5) * 4;
       const dur = 0.5 + (i % 3) * 0.12;
       splash += `<circle cx="${f(x)}" cy="${soilY - 2}" r="1.3" fill="${col}"><animate attributeName="cy" values="${soilY - 2};${soilY - 8 - (i % 3) * 2};${soilY - 2}" dur="${dur}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="${dur}s" repeatCount="indefinite"/></circle>`;
     }
-    const tf = (t) => `translate(${f(ox)} ${f(oy)}) rotate(${t}) scale(${K})`;
-    return `<g id="pourCan" data-idle="${tf(IDLE)}" data-pour="${tf(TILT)}" transform="${tf(pouring ? TILT : IDLE)}">${wateringCan(era)}</g>
-      <g id="stream" opacity="${pouring ? 1 : 0}"><g fill="none" stroke="${col}" stroke-width="${era === 2 ? 1 : 1.3}" stroke-linecap="round" ${era === 3 ? 'filter="url(#glow)"' : ''}>${st}</g>${splash}</g>`;
+    return {
+      pose,
+      svg: `<g id="pourCan" transform="${pose(0)}">${wateringCan(era)}</g>
+      <g id="stream" opacity="0"><g fill="none" stroke="${col}" stroke-width="${era === 2 ? 1 : 1.3}" stroke-linecap="round" ${era === 3 ? 'filter="url(#glow)"' : ''}>${st}</g>${splash}</g>`,
+    };
   }
 
   // =====================================================================================
@@ -961,7 +973,8 @@
   }
 
   // Build the whole scene for an era. Returns the SVG inner markup.
-  function build(era) {
+  function build(era, variant) {
+    if (variant === 'toko') return buildToko();
     if (era === 3) return build3();
     const P = PAL[era];
     const wallFill = era === 3 ? 'url(#wallG)' : P.wall;
@@ -1005,11 +1018,104 @@
     return s;
   }
 
+  // Day 15: the tree leaves the windowsill for the tokonoma (display alcove), drawn in the
+  // chapter III light style: the alcove traced in light, a hanging scroll on the back wall,
+  // the tree on a thin display slab, and a small accent plant (shitakusa) beside it.
+  function buildToko() {
+    let s = defs3();
+    s += `<defs>
+      <linearGradient id="tokoWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0820"/><stop offset=".7" stop-color="#1a1240"/><stop offset="1" stop-color="#2a1a50"/></linearGradient>
+      <radialGradient id="tokoPool" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#ffd38f" stop-opacity=".22"/><stop offset="1" stop-color="#ffd38f" stop-opacity="0"/></radialGradient>
+      <linearGradient id="tokoBoard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a5a"/><stop offset="1" stop-color="#140e2a"/></linearGradient>
+      <linearGradient id="scrollPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1650"/><stop offset="1" stop-color="#2c1a54"/></linearGradient></defs>`;
+    s += `<g id="cam">`;
+    const line = (d, col, w, o) => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" opacity="${o == null ? 1 : o}" stroke-linecap="round"/>`;
+    // room wall around the alcove, and the alcove's own back wall
+    s += `<rect x="-2000" y="-1200" width="5000" height="${1200 + SILL_Y + 40}" fill="url(#wall3)"/>`;
+    s += `<rect x="40" y="40" width="900" height="${SILL_Y - 40}" fill="url(#tokoWall)"/>`;
+    s += `<rect x="40" y="40" width="900" height="${SILL_Y - 40}" fill="url(#pix)" opacity=".2"/>`;
+    s += `<ellipse cx="500" cy="${SILL_Y - 140}" rx="420" ry="260" fill="url(#tokoPool)"/>`;
+    // a few light flowers drifting on the room wall outside the alcove
+    {
+      const R = rng(19);
+      let fl = '';
+      for (let i = 0; i < 12; i++) {
+        const x = R() < 0.5 ? -420 + R() * 420 : 980 + R() * 420, y = -120 + R() * 560;
+        fl += lightFlower(x, y, 10 + R() * 18, NEONS[i % NEONS.length], R);
+      }
+      s += `<g opacity=".75">${fl}</g>`;
+    }
+    // the alcove frame traced in light: lintel (otoshigake), alcove post (tokobashira), side wall
+    s += `<g filter="url(#glow3)">
+      <rect x="20" y="16" width="940" height="26" fill="#0b0920" stroke="${NEON.violet}" stroke-width="1.2"/>
+      <rect x="944" y="16" width="26" height="${SILL_Y + 40}" fill="#120c26" stroke="${NEON.gold}" stroke-width="1.2"/>
+      <rect x="14" y="16" width="26" height="${SILL_Y + 40}" fill="#0b0920" stroke="${NEON.violet}" stroke-width="1.2"/></g>`;
+    // natural wood of the alcove post, drawn as fine lines of light
+    s += line(`M951 50C953 160 949 300 952 ${SILL_Y + 20}M958 40C961 180 956 320 960 ${SILL_Y + 30}M964 60C962 200 966 340 963 ${SILL_Y}`, NEON.gold, 0.6, 0.45);
+    s += `<path d="M-600 29H1600" stroke="#fff" stroke-width="2" stroke-dasharray="60 900" opacity=".8"><animate attributeName="stroke-dashoffset" from="0" to="-960" dur="7s" repeatCount="indefinite"/></path>`;
+    s += `<path d="M957 42V${SILL_Y + 30}" stroke="#fff" stroke-width="1.4" stroke-dasharray="40 600" opacity=".7"><animate attributeName="stroke-dashoffset" from="0" to="-640" dur="5s" repeatCount="indefinite"/></path>`;
+    // hanging scroll (kakejiku): a late-autumn moon with geese, painted in light
+    {
+      const sx = 120, top = 104, W = 104, H = 300;
+      s += `<g id="scroll">
+        <path d="M${sx + W / 2} 72L${sx + 18} ${top}M${sx + W / 2} 72L${sx + W - 18} ${top}" stroke="${NEON.violet}" stroke-width="1"/>
+        <rect x="${sx}" y="${top}" width="${W}" height="${H}" rx="3" fill="#0a0820" stroke="url(#ensoG)" stroke-width="2" filter="url(#glow3)"/>
+        <rect x="${sx + 10}" y="${top + 26}" width="${W - 20}" height="${H - 52}" fill="url(#scrollPaper)"/>
+        <rect x="${sx + 12}" y="${top + 8}" width="${W - 24}" height="5" fill="${NEON.gold}" opacity=".6"/><rect x="${sx + 12}" y="${top + H - 13}" width="${W - 24}" height="5" fill="${NEON.gold}" opacity=".6"/>
+        <circle cx="${sx + W / 2 + 8}" cy="${top + 92}" r="26" fill="#fff6dc" opacity=".92" filter="url(#glow3)"/>
+        <circle cx="${sx + W / 2 + 8}" cy="${top + 92}" r="34" fill="none" stroke="#fff" stroke-width=".7" opacity=".4"/>
+        <g fill="none" stroke="${NEON.cyan}" stroke-width="1.3" stroke-linecap="round" filter="url(#glow3)">
+          ${[[0, 0], [14, 9], [-12, 13]].map(([dx, dy]) => `<path d="M${sx + 58 + dx} ${top + 150 + dy}q5 -5 9 0q5 -6 10 -1"/>`).join('')}</g>
+        <path d="M${sx + 16} ${top + H - 40}C${sx + 40} ${top + H - 64} ${sx + 64} ${top + H - 58} ${sx + W - 16} ${top + H - 80}" stroke="${NEON.violet}" stroke-width="1.2" fill="none" opacity=".8"/>
+        <text x="${sx + 30}" y="${top + 140}" font-family="'Shippori Mincho','Yu Mincho',serif" font-size="17" fill="#fff" writing-mode="vertical-rl" letter-spacing="4" filter="url(#glow3)">秋深し</text>
+        <rect x="${sx + 22}" y="${top + 230}" width="9" height="9" fill="${NEON.pink}" filter="url(#glow3)"/>
+        <rect x="${sx - 4}" y="${top + H - 2}" width="${W + 8}" height="10" rx="5" fill="#0b0920" stroke="${NEON.gold}" stroke-width="1"/>
+      </g>`;
+    }
+    // the display board (toko-ita) with its lacquered front edge (tokogamachi), then the tatami floor
+    s += `<path d="M40 ${SILL_Y + 6}H944V${SILL_Y + 22}H40Z" fill="url(#tokoBoard)"/>`;
+    s += `<path d="M40 ${SILL_Y + 6}H944" stroke="#fff" stroke-width=".7" opacity=".5"/>`;
+    s += `<rect x="30" y="${SILL_Y + 22}" width="924" height="16" fill="#07061a" stroke="url(#edgeG)" stroke-width="1.6" filter="url(#glow3)"/>`;
+    s += `<rect x="-2000" y="${SILL_Y + 38}" width="5000" height="1400" fill="url(#water3)"/>`;
+    {
+      let t = '';
+      for (let x = -700; x < 1700; x += 180) t += `M${x} ${SILL_Y + 38}V1800`;
+      for (let y = SILL_Y + 130; y < 1600; y += 260) t += `M-2000 ${y}H3000`;
+      s += line(t, NEON.mint, 0.8, 0.3);
+      s += line(`M-2000 ${SILL_Y + 46}H3000`, NEON.mint, 1, 0.45);
+    }
+    // a thin display slab (jita) under the tree
+    s += `<rect x="318" y="${SILL_Y - 1}" width="364" height="7" rx="2" fill="#2a1d44" stroke="${NEON.gold}" stroke-width=".9" filter="url(#glow3)"/>`;
+    // accent plant (shitakusa): a tuft of autumn grass with one small light flower, in a tiny pot
+    {
+      const ax = 830, ay = SILL_Y + 6;
+      let blades = '';
+      const R = rng(23);
+      for (let i = 0; i < 11; i++) {
+        const a = -90 + (i - 5) * 9 + (R() - 0.5) * 8, L = 34 + R() * 30;
+        const ex = ax + Math.cos(rad(a)) * L, ey = ay - 16 + Math.sin(rad(a)) * L;
+        blades += `M${ax + (i - 5) * 1.2} ${ay - 16}Q${f(ax + (ex - ax) * 0.4)} ${f(ay - 16 - L * 0.6)} ${f(ex + (i < 5 ? -8 : 8))} ${f(ey + 6)}`;
+      }
+      s += `<path d="${blades}" stroke="${NEON.mint}" stroke-width="1.1" fill="none" stroke-linecap="round" filter="url(#glow3)"/>`;
+      s += lightFlower(ax + 14, ay - 58, 7, NEON.pink, rng(5), { still: true });
+      s += `<path d="M${ax - 22} ${ay - 16}H${ax + 22}L${ax + 17} ${ay}H${ax - 17}Z" fill="#14102e" stroke="${NEON.cyan}" stroke-width="1" filter="url(#glow3)"/>`;
+      s += `<ellipse cx="${ax}" cy="${ay + 1}" rx="26" ry="3" fill="${NEON.cyan}" opacity=".15"/>`;
+    }
+    s += `<ellipse id="potShadow" cx="500" cy="${SILL_Y - 2}" rx="150" ry="9" fill="${NEON.gold}" opacity=".16" filter="url(#glow3)"/>`;
+    s += `<g id="potWrap"><g id="potDefs"></g><g id="soilG"></g><g id="treeG"></g><g id="mossG"></g><g id="potBody"></g><g id="dripG"></g><g id="shootsG"></g></g>`;
+    s += `<g id="fx"></g>`;
+    s += `</g>`;
+    s += `<rect id="tint" x="-2000" y="-2000" width="5000" height="5000" fill="#2a1840" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>`;
+    s += `<rect id="warm" x="-2000" y="-2000" width="5000" height="5000" fill="#ff9a40" opacity="0" pointer-events="none" style="mix-blend-mode:soft-light"/>`;
+    return s;
+  }
+
   function setTime(svg, era, t) {
     t = clamp(t, 0, 1);
     const c = skyColours(era, t);
     ['sky0', 'sky1', 'sky2'].forEach((id, i) => { const el = svg.querySelector('#' + id); if (el) el.setAttribute('stop-color', c[i]); });
-    const sx = lerp(290, 700, t), sy = 110 + Math.pow((t - 0.5) * 2, 2) * 240;
+    // the sun's arc stays low enough that it is never cut off by the top of the screen
+    const sx = lerp(290, 700, t), sy = 205 + Math.pow((t - 0.5) * 2, 2) * 155;
     const sun = svg.querySelector('#sun');
     if (sun) {
       if (era === 1) {
