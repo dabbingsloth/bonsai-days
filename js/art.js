@@ -216,11 +216,11 @@
       s += `<path d="M100 198 q8 -8 14 0 q-8 6 -14 0Z" fill="${era === 2 ? '#fff' : '#8fc15a'}" ${L}/>`;
       s += `<rect x="88" y="142" width="24" height="26" fill="${skin}" ${L}/>`;
       // hair behind head
-      s += `<path d="M54 96 C50 52 150 52 146 96 L150 146 C134 152 120 140 118 132 L82 132 C80 140 66 152 50 146Z" fill="${hair}" ${L}/>`;
+      s += `<path d="M54 96 C50 34 150 34 146 96 L150 146 C134 152 120 140 118 132 L82 132 C80 140 66 152 50 146Z" fill="${hair}" ${L}/>`;
       s += `<ellipse cx="100" cy="100" rx="38" ry="46" fill="${skin}" ${L}/>`;
       if (era === 2) s += `<path d="M120 70 C138 90 136 124 118 142 C130 118 130 90 120 70Z" fill="#e6e6e6"/>`;
       // bangs
-      s += `<path d="M60 92 C58 54 142 50 140 92 C132 78 124 72 120 84 C114 70 104 68 100 82 C94 68 82 70 78 84 C72 76 64 80 60 92Z" fill="${hair}" ${L}/>`;
+      s += `<path d="M60 92 C58 40 142 36 140 92 C132 78 124 72 120 84 C114 70 104 68 100 82 C94 68 82 70 78 84 C72 76 64 80 60 92Z" fill="${hair}" ${L}/>`;
       if (era !== 1) s += `<path d="M80 64 q12 -6 26 -2" stroke="#fff" stroke-width="${era === 2 ? 3 : 2}" fill="none" opacity="${era === 2 ? 1 : 0.5}" stroke-linecap="round"/>`;
       // leaf hair clip
       s += `<path d="M126 74 q10 -12 18 -2 q-10 10 -18 2Z" fill="${era === 2 ? '#fff' : '#79b04a'}" ${L}/><path d="M128 74 l12 -4" stroke="${era === 2 ? '#111' : '#3d6a22'}" stroke-width="1"/>`;
