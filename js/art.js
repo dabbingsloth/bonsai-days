@@ -37,7 +37,9 @@
     s += `<g fill="#fbf6e8" opacity=".85">${clouds}</g>`;
     // red mountain
     const mtn = 'M80 690 C260 600 420 420 560 268 C578 250 606 250 624 268 C760 410 920 590 1180 690Z';
-    s += `<path d="${mtn}" fill="url(#tMtn)" stroke="#3a1a10" stroke-width="2"/>`;
+    s += `<defs><clipPath id="tMtnClip"><path d="${mtn}"/></clipPath></defs>`;
+    s += `<path d="${mtn}" fill="url(#tMtn)"/>`;
+    s += `<g clip-path="url(#tMtnClip)">`;
     // snow streaks reaching down the summit
     let streaks = '';
     for (let i = 0; i < 9; i++) {
@@ -45,7 +47,8 @@
       streaks += `M${x} ${268 + Math.abs(i - 4) * 6}q${f((i - 4) * 3)} ${f(L * 0.5)} ${f((i - 4) * 5)} ${f(L)}`;
     }
     s += `<path d="${streaks}" stroke="#f6ecd6" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-    s += `<path d="M548 280 C566 254 610 250 632 278 L612 292 L598 280 L584 296 L570 282Z" fill="#f6ecd6"/>`;
+    s += `<path d="M520 240 L660 240 L660 290 L640 284 L626 300 L612 286 L598 304 L584 288 L570 300 L556 286 L520 292Z" fill="#f6ecd6"/>`;
+    s += `</g><path d="${mtn}" fill="none" stroke="#3a1a10" stroke-width="2"/>`;
     // forest at the mountain foot
     let dots = '';
     for (let i = 0; i < 70; i++) dots += `<ellipse cx="${f(150 + R() * 1000)}" cy="${f(640 + R() * 40)}" rx="${f(6 + R() * 6)}" ry="${f(10 + R() * 6)}"/>`;
